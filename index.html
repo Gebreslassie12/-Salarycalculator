@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Salary Calculator</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#A52A2A">
+    <style>
+        body { font-family: Arial, sans-serif; background-color: brown; display: flex; justify-content: center; align-items: center; height: 100vh; color: #fff; margin: 0; }
+        .calculator { background: #fff; color: #000; padding: 20px 30px; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.3); width: 320px; }
+        h2 { text-align: center; margin-bottom: 20px; }
+        input[type="number"], button { width: 100%; padding: 12px; margin-top: 10px; font-size: 16px; border-radius: 5px; border: 1px solid #ccc; box-sizing: border-box; }
+        button { background: brown; color: white; border: none; cursor: pointer; font-weight: bold; }
+        .checkbox { margin-top: 10px; display: flex; align-items: center; }
+        .checkbox label { margin-left: 8px; }
+        .result { margin-top: 20px; background: #fdf6b2; padding: 15px; border-radius: 5px; color: #000; }
+        .result p { margin: 8px 0; font-weight: bold; border-bottom: 1px solid #ddd; padding-bottom: 5px; }
+    </style>
+</head>
+<body>
+
+<div class="calculator">
+    <h2>Salary Calculator</h2>
+    <input type="number" id="gross" placeholder="Enter Gross Payment (Birr)" />
+    <div class="checkbox"><input type="radio" name="raa" id="raa30" value="30"><label for="raa30">Remote Area (30%)</label></div>
+    <div class="checkbox"><input type="radio" name="raa" id="raa40" value="40"><label for="raa40">Remote Area (40%)</label></div>
+    <button onclick="calculate()">Calculate</button>
+    <div class="result" id="result" style="display:none;">
+        <p id="incomeTax"></p>
+        <p id="pension"></p>
+        <p id="raaAmount"></p>
+        <p id="netPayment" style="color: green; border-bottom: none;"></p>
+    </div>
+</div>
+
+<script>
+    function calculate() {
+        const gross = parseFloat(document.getElementById('gross').value);
+        const selectedRAA = document.querySelector('input[name="raa"]:checked');
+        if (isNaN(gross) || gross <= 0) { alert('Enter valid Gross Payment'); return; }
+
+        let incomeTax = 0;
+        const pension = gross * 0.07;
+
+        if (gross <= 2000) incomeTax = 0;
+        else if (gross <= 4000) incomeTax = 0.15 * gross - 300;
+        else if (gross <= 7000) incomeTax = 0.20 * gross - 500;
+        else if (gross <= 10000) incomeTax = 0.25 * gross - 850;
+        else if (gross <= 14000) incomeTax = 0.30 * gross - 1350;
+        else incomeTax = 0.35 * gross - 2050;
+
+        let raaAmount = selectedRAA ? gross * (parseInt(selectedRAA.value) / 100) : 0;
+        const netPayment = gross - Math.max(0, incomeTax) - pension + raaAmount;
+
+        document.getElementById('incomeTax').innerText = 'Income Tax: ' + Math.max(0, incomeTax).toFixed(2);
+        document.getElementById('pension').innerText = 'Pension (7%): ' + pension.toFixed(2);
+        document.getElementById('raaAmount').innerText = 'Remote Allowance: ' + raaAmount.toFixed(2);
+        document.getElementById('netPayment').innerText = 'Net Payment: Birr ' + netPayment.toFixed(2);
+        document.getElementById('result').style.display = 'block';
+    }
+
+    // Register Service Worker for PWA
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('sw.js');
+        });
+    }
+</script>
+</body>
+</html>
